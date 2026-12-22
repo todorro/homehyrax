@@ -40,7 +40,7 @@ android {
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "de.camperflower.homehyrax"
+        applicationId = "io.github.todorro.camview"
         minSdk = 26
         targetSdk = 36
         versionCode = buildNumber

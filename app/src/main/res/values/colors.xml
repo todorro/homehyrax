@@ -2,4 +2,5 @@
 <resources>
     <color name="bg">#FFF7F8FA</color>
     <color name="bg_dark">#FF101418</color>
+    <color name="camview_icon_bg">#1F5F7A</color>
 </resources>

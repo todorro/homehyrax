@@ -35,9 +35,13 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.filled.VolumeOff
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.VideocamOff
 import androidx.compose.material3.Button
@@ -56,6 +60,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -100,6 +105,7 @@ class CameraActivity : FragmentActivity() {
     private var viaTunnel by mutableStateOf(false)
     private var showBadge by mutableStateOf(false)
     private var muted by mutableStateOf(true)
+    private var moving = false
     private var locked by mutableStateOf(false)
     private var lockError by mutableStateOf<String?>(null)
 
@@ -314,6 +320,20 @@ class CameraActivity : FragmentActivity() {
         stopPlayer()
     }
 
+    /** One pan/tilt step; taps while a move is being sent are ignored. */
+    private fun move(x: Float, y: Float) {
+        if (moving) return
+        moving = true
+        val cam = streamApp ?: app
+        lifecycleScope.launch {
+            val result = withContext(Dispatchers.IO) { runCatching { Ptz.move(cam, x, y) } }
+            moving = false
+            result.onFailure {
+                Toast.makeText(this@CameraActivity, getString(R.string.cam_ptz_failed, it.message ?: ""), Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
     private fun fail(msg: String) { phase = Phase.Failed(msg) }
 
     private fun flashBadge() {
@@ -332,6 +352,19 @@ class CameraActivity : FragmentActivity() {
                 Phase.Ready -> {}
             }
             if (locked) Cover { Locked() }
+
+            if (phase == Phase.Ready && !locked && !app.action?.user.isNullOrEmpty()) Column(
+                Modifier.align(Alignment.BottomStart).padding(16.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Arrow(Icons.Filled.KeyboardArrowUp, R.string.cam_up) { move(0f, STEP) }
+                Row {
+                    Arrow(Icons.AutoMirrored.Filled.KeyboardArrowLeft, R.string.cam_left) { move(-STEP, 0f) }
+                    Spacer(Modifier.width(48.dp))
+                    Arrow(Icons.AutoMirrored.Filled.KeyboardArrowRight, R.string.cam_right) { move(STEP, 0f) }
+                }
+                Arrow(Icons.Filled.KeyboardArrowDown, R.string.cam_down) { move(0f, -STEP) }
+            }
 
             if (phase == Phase.Ready && !locked) IconButton(
                 onClick = { muted = !muted; player?.volume = if (muted) 0f else 1f },
@@ -356,6 +389,13 @@ class CameraActivity : FragmentActivity() {
                         else stringResource(R.string.web_badge_home), color = Color.White, fontSize = 13.sp)
                 }
             }
+        }
+    }
+
+    @Composable
+    private fun Arrow(icon: ImageVector, label: Int, onClick: () -> Unit) {
+        IconButton(onClick = onClick, modifier = Modifier.size(48.dp).clip(CircleShape).background(Color(0x99000000))) {
+            Icon(icon, stringResource(label), tint = Color.White)
         }
     }
 
@@ -414,5 +454,5 @@ class CameraActivity : FragmentActivity() {
         }
     }
 
-    companion object { private const val RELOCK_MS = 60_000L }
+    companion object { private const val RELOCK_MS = 60_000L; private const val STEP = 0.2f }
 }

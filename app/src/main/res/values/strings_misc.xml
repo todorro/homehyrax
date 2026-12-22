@@ -137,4 +137,9 @@
     <string name="web_file_blob">This page creates the file itself – HomeHyrax cannot open it yet.</string>
     <string name="web_file_got_page">the page returned a web page instead of the file – please log in again</string>
     <string name="web_file_blocked">redirected to an address this entry may not open</string>
+    <string name="cam_up">Up</string>
+    <string name="cam_down">Down</string>
+    <string name="cam_left">Left</string>
+    <string name="cam_right">Right</string>
+    <string name="cam_ptz_failed">Camera did not move: %1$s</string>
 </resources>
