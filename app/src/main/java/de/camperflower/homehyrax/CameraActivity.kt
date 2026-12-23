@@ -2,6 +2,8 @@ package de.camperflower.homehyrax
 
 import android.app.ActivityManager
 import android.content.Intent
+import android.content.pm.ActivityInfo
+import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.os.Build
 import android.os.Bundle
@@ -44,6 +46,7 @@ import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.ScreenRotation
 import androidx.compose.material.icons.filled.VideocamOff
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -64,6 +67,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
@@ -373,12 +377,28 @@ class CameraActivity : FragmentActivity() {
                 Arrow(Icons.Filled.KeyboardArrowDown, R.string.cam_down) { move(0f, STEP_Y) }
             }
 
-            if (phase == Phase.Ready && !locked) IconButton(
-                onClick = { muted = !muted; player?.volume = if (muted) 0f else 1f },
-                modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp).clip(CircleShape).background(Color(0x99000000)),
+            val landscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
+            if (phase == Phase.Ready && !locked) Column(
+                Modifier.align(Alignment.BottomEnd).padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                Icon(if (muted) Icons.AutoMirrored.Filled.VolumeOff else Icons.AutoMirrored.Filled.VolumeUp,
-                    stringResource(R.string.cam_mute), tint = Color.White)
+                // Portrait <-> landscape; the activity handles the change itself, so the stream keeps running
+                IconButton(
+                    onClick = {
+                        requestedOrientation = if (landscape) ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT
+                            else ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+                    },
+                    modifier = Modifier.clip(CircleShape).background(Color(0x99000000)),
+                ) {
+                    Icon(Icons.Filled.ScreenRotation, stringResource(R.string.cam_rotate), tint = Color.White)
+                }
+                IconButton(
+                    onClick = { muted = !muted; player?.volume = if (muted) 0f else 1f },
+                    modifier = Modifier.clip(CircleShape).background(Color(0x99000000)),
+                ) {
+                    Icon(if (muted) Icons.AutoMirrored.Filled.VolumeOff else Icons.AutoMirrored.Filled.VolumeUp,
+                        stringResource(R.string.cam_mute), tint = Color.White)
+                }
             }
 
             AnimatedVisibility(

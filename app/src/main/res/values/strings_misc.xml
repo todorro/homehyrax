@@ -41,6 +41,7 @@
     <string name="cam_stream_off">The camera is not streaming right now. In the camera app, set RTSP to “continuous”.</string>
     <string name="cam_auth">The camera rejects user or password.</string>
     <string name="cam_mute">Sound on/off</string>
+    <string name="cam_rotate">Switch portrait/landscape</string>
     <string name="web_settings">Settings</string>
     <string name="web_refresh">Refresh</string>
     <string name="web_offline">No connection · last loaded</string>
