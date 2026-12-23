@@ -144,6 +144,9 @@ class CameraActivity : FragmentActivity() {
             // und kein Kachelbild auf der Startseite
             runCatching { store.snapshotFile(app.id).delete() }
         }
+        // Baby monitor: never let the screen time out while the camera is in front.
+        // Set on the window, so it does not depend on the video view.
+        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         WindowCompat.setDecorFitsSystemWindows(window, false)
         WindowInsetsControllerCompat(window, window.decorView).apply {
             hide(WindowInsetsCompat.Type.systemBars())
